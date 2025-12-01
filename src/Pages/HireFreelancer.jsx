@@ -1,9 +1,42 @@
 import React, { useState } from "react";
-import { motion } from "framer-motion";
 import CollaborationTools from "../components/CollaborationTools";
-import { Link } from "react-router-dom";
+import axios from "axios";
 
-const mockFreelancer = [
+function HireFreelancer() {
+  const [selected, setSelected] = useState(null); 
+  const [activeTab, setActiveTab] = useState("Overview");
+
+  const checkoutHandler = async (amount) => {
+    const { data: { key } } = await axios.get("http://localhost:5000/api/getkey");
+
+    const { data: { order } } = await axios.post("http://localhost:5000/api/checkout", {
+      amount
+    });
+
+    const options = {
+      key,
+      amount: order.amount,
+      currency: "INR",
+      name: "FreelanceHub",
+      description: "Freelancer Hiring Payment",
+      order_id: order.id,
+      handler: async function (response) {
+        await axios.post("http://localhost:5000/api/payment/verify", {
+          razorpay_order_id: response.razorpay_order_id,
+          razorpay_payment_id: response.razorpay_payment_id,
+          razorpay_signature: response.razorpay_signature
+        });
+
+        alert("Payment Successful!");
+      },
+      theme: { color: "#8B5CF6" },
+    };
+
+    const razor = new window.Razorpay(options);
+    razor.open();
+  };
+
+  const freelancers = [
   {
     id: "fr_001",
     name: "Alex Johnson",
@@ -11,7 +44,7 @@ const mockFreelancer = [
     location: "San Francisco, CA",
     rating: 4.9,
     reviewsCount: 127,
-    hourlyRate: 75,
+    amount: 7500,
     availability: "Available",
     experienceYears: 6,
     responseTime: "2 hours",
@@ -30,7 +63,8 @@ const mockFreelancer = [
     languages: [{ name: "English", level: "Native" }, { name: "Spanish", level: "Conversational" }],
     education: [{ degree: "B.Sc. Computer Science", school: "Stanford University", year: "2018" }],
     certifications: ["AWS Developer", "MongoDB Certified Developer"],
-    demoSessions: [{ sessionId: "ds_001", title: "Live Project Demo" }]
+    demoSessions: [{ sessionId: "ds_001", title: "Live Project Demo" }],
+    
   },
 
   {
@@ -40,7 +74,7 @@ const mockFreelancer = [
     location: "Remote • Madrid, ES",
     rating: 4.8,
     reviewsCount: 98,
-    hourlyRate: 65,
+    amount: 65000,
     availability: "20-30 hrs/week",
     experienceYears: 8,
     responseTime: "3 hours",
@@ -59,7 +93,10 @@ const mockFreelancer = [
     languages: [{ name: "English", level: "Fluent" }, { name: "Spanish", level: "Native" }],
     education: [{ degree: "B.A. Graphic Design", school: "Universidad Complutense de Madrid", year: "2016" }],
     certifications: ["Adobe Creative Expert", "Google UX Design"],
-    demoSessions: [<CollaborationTools />]
+    demoSessions: [{
+    sessionId: "fr_002",
+    title: "Live Collaboration Session"
+  }]
   },
 
   {
@@ -69,7 +106,7 @@ const mockFreelancer = [
     location: "Bengaluru, IN",
     rating: 5.0,
     reviewsCount: 110,
-    hourlyRate: 85,
+    amount: 85000,
     availability: "Full-time",
     experienceYears: 6,
     responseTime: "1 hour",
@@ -88,7 +125,10 @@ const mockFreelancer = [
     languages: [{ name: "English", level: "Fluent" }, { name: "Hindi", level: "Native" }],
     education: [{ degree: "M.Tech AI & Data Science", school: "IIT Bombay", year: "2019" }],
     certifications: ["TensorFlow Developer", "AWS ML Engineer", "DeepLearning.AI NLP"],
-    demoSessions: [<CollaborationTools />]
+    demoSessions: [{
+    sessionId: "fr_003",
+    title: "Live Collaboration Session"
+  }]
   },
 
   {
@@ -98,7 +138,7 @@ const mockFreelancer = [
     location: "Toronto, CA",
     rating: 4.7,
     reviewsCount: 76,
-    hourlyRate: 55,
+    amount: 10000,
     availability: "25 hrs/week",
     experienceYears: 5,
     responseTime: "4 hours",
@@ -117,7 +157,10 @@ const mockFreelancer = [
     languages: [{ name: "English", level: "Native" }],
     education: [{ degree: "MBA Marketing", school: "University of Toronto", year: "2019" }],
     certifications: ["Google Ads Certified", "HubSpot Inbound Marketing"],
-    demoSessions: [<CollaborationTools />]
+    demoSessions: [ {
+    sessionId: "fr_004",
+    title: "Live Collaboration Session"
+  }]
   },
 
   {
@@ -127,7 +170,7 @@ const mockFreelancer = [
     location: "London, UK",
     rating: 4.9,
     reviewsCount: 95,
-    hourlyRate: 50,
+    amount: 50000,
     availability: "Part-time",
     experienceYears: 7,
     responseTime: "5 hours",
@@ -142,176 +185,150 @@ const mockFreelancer = [
     languages: [{ name: "English", level: "Native" }],
     education: [{ degree: "B.A. English Literature", school: "University of Oxford", year: "2017" }],
     certifications: ["Content Marketing Certified", "SEO Specialist"],
-    demoSessions: [<CollaborationTools />]
+    demoSessions: [ {
+    sessionId: "fr_005",
+    title: "Live Collaboration Session"
+  }]
   },
 
-  {
-    id: "fr_006",
-    name: "Noah Kim",
-    title: "Virtual Assistant & Operations Coordinator",
-    location: "Seoul, KR",
-    rating: 4.8,
-    reviewsCount: 80,
-    hourlyRate: 30,
-    availability: "Full-time",
-    experienceYears: 4,
-    responseTime: "1 hour",
-    projectsCompleted: 100,
-    photo: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=400",
-    bio: "Efficient and tech-savvy virtual assistant helping startups and entrepreneurs streamline their workflow, schedule, and documentation.",
-    skills: ["Data Entry", "Scheduling", "Customer Support", "CRM Management", "Google Workspace"],
-    portfolio: [],
-    reviews: [{ id: "r1", author: "BizEase", rating: 4.9, text: "Reliable and organized!" }],
-    languages: [{ name: "English", level: "Fluent" }, { name: "Korean", level: "Native" }],
-    education: [{ degree: "B.B.A. Management", school: "Yonsei University", year: "2019" }],
-    certifications: ["MS Office Expert", "Google Workspace Certified"],
-    demoSessions: [<CollaborationTools />]
-  },
 
-  {
-    id: "fr_007",
-    name: "Olivia Patel",
-    title: "Financial Analyst & Consultant",
-    location: "Mumbai, IN",
-    rating: 4.9,
-    reviewsCount: 60,
-    hourlyRate: 70,
-    availability: "25 hrs/week",
-    experienceYears: 6,
-    responseTime: "3 hours",
-    projectsCompleted: 65,
-    photo: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=400",
-    bio: "Finance professional with deep expertise in data-driven investment analysis, forecasting, and valuation models.",
-    skills: ["Excel", "Power BI", "SQL", "Financial Modeling", "Valuation", "Budgeting"],
-    portfolio: [],
-    reviews: [{ id: "r1", author: "WealthMax", rating: 5, text: "Excellent financial insights!" }],
-    languages: [{ name: "English", level: "Fluent" }, { name: "Hindi", level: "Native" }],
-    education: [{ degree: "MBA Finance", school: "IIM Ahmedabad", year: "2019" }],
-    certifications: ["CFA Level 2", "Financial Modeling Certified"],
-    demoSessions: [<CollaborationTools />]
-  },
-
-  {
-    id: "fr_008",
-    name: "Daniel Green",
-    title: "Corporate Lawyer & Legal Advisor",
-    location: "New York, USA",
-    rating: 4.8,
-    reviewsCount: 77,
-    hourlyRate: 120,
-    availability: "On-demand",
-    experienceYears: 9,
-    responseTime: "5 hours",
-    projectsCompleted: 55,
-    photo: "https://images.unsplash.com/photo-1502685104226-ee32379fefbe?w=400",
-    bio: "Corporate attorney specializing in contracts, IP law, and startup compliance with over 9 years of experience.",
-    skills: ["Corporate Law", "IP Law", "Contract Drafting", "Due Diligence"],
-    portfolio: [],
-    reviews: [{ id: "r1", author: "LawLink", rating: 4.9, text: "Professional and trustworthy legal support." }],
-    languages: [{ name: "English", level: "Native" }],
-    education: [{ degree: "Juris Doctor (JD)", school: "Harvard Law School", year: "2015" }],
-    certifications: ["Member of NY State Bar", "Corporate Legal Practice"],
-    demoSessions: [<CollaborationTools />]
-  },
-
-  {
-    id: "fr_009",
-    name: "Hannah Lee",
-    title: "HR Consultant & Recruiter",
-    location: "Singapore",
-    rating: 4.7,
-    reviewsCount: 88,
-    hourlyRate: 55,
-    availability: "Full-time",
-    experienceYears: 7,
-    responseTime: "2 hours",
-    projectsCompleted: 80,
-    photo: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400",
-    bio: "Human Resources professional focused on hiring strategy, employee engagement, and leadership development.",
+    {
+      id: "fr_009",
+      name: "Hannah Lee",
+      title: "HR Consultant & Recruiter",
+      location: "Singapore",
+      rating: 4.7,
+      reviewsCount: 88,
+      amount: 5500,
+      availability: "20-30 hrs/week",
+      experienceYears: 7,
+      responseTime: "2 hours",
+      projectsCompleted: 80,
+      photo: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400",
+      bio: "Human Resources professional focused on hiring strategy, employee engagement, and leadership development.",
     skills: ["Recruitment", "Training", "Employee Relations", "HR Analytics"],
-    portfolio: [],
-    reviews: [{ id: "r1", author: "TalentGrow", rating: 4.8, text: "Helped us scale our hiring fast!" }],
-    languages: [{ name: "English", level: "Fluent" }, { name: "Mandarin", level: "Conversational" }],
-    education: [{ degree: "MBA HR", school: "NUS Business School", year: "2018" }],
-    certifications: ["SHRM Certified Professional", "LinkedIn Talent Solutions Expert"],
-    demoSessions: [<CollaborationTools />]
-  },
-
-  {
-    id: "fr_010",
-    name: "Ethan Roberts",
-    title: "Civil Engineer & Architect",
-    location: "Sydney, AU",
-    rating: 4.9,
-    reviewsCount: 120,
-    hourlyRate: 90,
-    availability: "Full-time",
-    experienceYears: 10,
-    responseTime: "2 hours",
-    projectsCompleted: 95,
-    photo: "https://images.unsplash.com/photo-1544723795-3fb6469f5b39?w=400",
-    bio: "Licensed civil engineer and architect experienced in urban planning, residential design, and sustainable infrastructure.",
-    skills: ["AutoCAD", "Revit", "Structural Analysis", "Project Management"],
-    portfolio: [],
-    reviews: [{ id: "r1", author: "BuildPro", rating: 5, text: "High-quality and efficient design work." }],
+    portfolio:  [
+      { id: "p1", title: "SEO for Startup", subtitle: "Organic growth strategy", client: "BrightTech", image: "https://images.unsplash.com/photo-1508830524289-0adcbe822b40?w=600" },
+      { id: "p2", title: "Social Media Campaign", subtitle: "Boosted engagement 3x", client: "GreenLeaf", image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600" }
+    ],
+    reviews: [
+      { id: "r1", author: "GrowCorp", rating: 4.8, text: "ROI improved drastically!" },
+      { id: "r2", author: "Brandify", rating: 5, text: "Strategic and creative marketer!" }
+    ],
     languages: [{ name: "English", level: "Native" }],
-    education: [{ degree: "B.Eng Civil Engineering", school: "University of Sydney", year: "2015" }],
-    certifications: ["Chartered Engineer (CEng)", "LEED Green Associate"],
-    demoSessions: [<CollaborationTools />]
-  }
+    education: [{ degree: "MBA Marketing", school: "University of Toronto", year: "2019" }],
+    certifications: ["Google Ads Certified", "HubSpot Inbound Marketing"],
+    demoSessions: [ {
+    sessionId: "fr_009",
 
-];
+    title: "Live Collaboration Session"
+    }
+      ],
+    },
+  ];
 
-// Subcomponents (Card + tabs + sections)
+  // ===============================
+  // LIST PAGE
+  // ===============================
+  if (!selected) {
+    return (
+      <div className="p-10 text-white bg-gray-900 min-h-screen">
+        <h1 className="text-3xl font-bold mb-8">Hire Top Freelancers</h1>
 
-// Single freelancer card (used in list)
-function FreelancerCard({ freelancer, onHire, onOverview }) {
-  return (
-    <div className="bg-gray-900/80 border border-gray-700 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row gap-6 items-start">
-      <img src={freelancer.photo} alt={freelancer.name} className="w-28 h-28 rounded-xl object-cover border border-gray-700" />
-      <div className="flex-1">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold text-white">{freelancer.name}</h2>
-            <p className="text-pink-300 font-medium">{freelancer.title}</p>
-            <p className="text-gray-400 text-sm mt-1">{freelancer.location}</p>
-            <div className="flex items-center gap-3 mt-2 text-sm text-gray-300">
-              <span>★ {freelancer.rating ?? "—"} ({freelancer.reviewsCount ?? 0})</span>
-              <span>•</span>
-              <span>${freelancer.hourlyRate ?? "—"}/hr</span>
-              <span>•</span>
-              <span>{freelancer.availability ?? "—"}</span>
-              <span>•</span>
-              <span>{freelancer.experienceYears ?? 0}+ yrs</span>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {freelancers.map((f) => (
+            <div key={f.id} className="bg-gray-800 p-6 rounded-2xl border border-gray-700">
+              <div className="flex gap-6">
+                <img src={f.photo} className="w-28 h-28 rounded-xl object-cover" />
+
+                <div>
+                  <h2 className="text-xl font-bold">{f.name}</h2>
+                  <p className="text-pink-400">{f.title}</p>
+                  <p className="text-gray-400 text-sm">{f.location}</p>
+
+                  <div className="text-sm mt-2">
+                    ★ {f.rating} ({f.reviewsCount})
+                  </div>
+
+                  <p className="mt-3 text-gray-300">{f.bio}</p>
+
+                  <div className="mt-4 flex gap-3">
+                    <button
+                      onClick={() => setSelected(f)}
+                      className="px-5 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg"
+                    >
+                      View Details
+                    </button>
+
+                    <button
+                      onClick={() => checkoutHandler(f.amount)}
+                      className="px-5 py-2 bg-gradient-to-r from-pink-500 to-violet-600 rounded-lg"
+                    >
+                      Hire for ₹{f.amount}
+                    </button>
+                  </div>
+
+                </div>
+              </div>
             </div>
-            <p className="text-gray-300 mt-3 max-w-2xl">{freelancer.bio}</p>
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              {freelancer.skills?.slice(0, 6).map((s) => (
-                <span key={s} className="px-3 py-1 rounded-full text-sm bg-gray-800 text-gray-200 border border-gray-700">{s}</span>
-              ))}
-              {freelancer.moreSkillsCount ? <span className="px-3 py-1 rounded-full text-sm bg-gray-800 text-gray-200 border border-gray-700">+{freelancer.moreSkillsCount} more</span> : null}
-            </div>
-          </div>
-
-          <div className="flex flex-col items-stretch gap-3 mt-4 md:mt-0">
-         <Link
-  to="/payment"
-  state={{ freelancer }}
->
-  <button className="px-4 py-2 bg-gradient-to-r from-pink-500 to-violet-600 text-white rounded-lg">
-    Hire Freelancer {freelancer.price}
-  </button>
-</Link>
-            <button onClick={() => onOverview(freelancer)} className="px-5 py-3 rounded-lg bg-gray-800 text-gray-200 border border-gray-700 hover:bg-gray-700">Overview</button>
-          </div>
+          ))}
         </div>
       </div>
+    );
+  }
+
+  // ===============================
+  // DETAILS PAGE
+  // ===============================
+  return (
+    <div className="p-10 text-white bg-gray-900 min-h-screen">
+      <button
+        onClick={() => setSelected(null)}
+        className="mb-5 px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg"
+      >
+        ← Back
+      </button>
+
+     <div className="flex gap-6">
+        <img src={selected.photo} className="w-32 h-32 rounded-xl object-cover" />
+        <div>
+          <h1 className="text-3xl font-bold">{selected.name}</h1>
+          <p className="text-pink-400">{selected.title}</p>
+          <p className="text-gray-300">{selected.location}</p>
+        </div>
+      </div>
+
+      {/* TABS */}
+      <DetailTabs active={activeTab} onChange={setActiveTab} />
+
+      {/* SECTIONS - FIXED ✔ */}
+      <div className="mt-6">
+        {activeTab === "Overview" && <DetailOverview f={selected} />}
+        {activeTab === "Portfolio" && <DetailPortfolio f={selected} />}
+        {activeTab === "Reviews" && <DetailReviews f={selected} />}
+        {activeTab === "Languages" && <DetailLanguages f={selected} />}
+        {activeTab === "Education" && <DetailEducation f={selected} />}
+        {activeTab === "Certifications" && <DetailCertifications f={selected} />}
+        {activeTab === "Demo Sessions" && <DetailDemoSessions f={selected} />}
+      </div>
+
+      
+
+      <button
+        onClick={() => checkoutHandler(selected.amount)}
+        className="mt-6 px-6 py-3 bg-gradient-to-r from-pink-500 to-violet-600 rounded-lg"
+      >
+        Hire for ₹{selected.amount}
+      </button>
     </div>
   );
 }
 
-// Tabs for details page
+
+
+// ===============================
+// TABS COMPONENT
+// ===============================
 function DetailTabs({ active, onChange }) {
   const items = ["Overview", "Portfolio", "Reviews", "Languages", "Education", "Certifications","Demo Sessions"];
   return (
@@ -329,7 +346,11 @@ function DetailTabs({ active, onChange }) {
   );
 }
 
-// Details sections
+
+
+// ===============================
+// OVERVIEW SECTION
+// ===============================
 function DetailOverview({ f }) {
   return (
     <div className="bg-gray-900/60 p-6 rounded-xl border border-gray-800 text-gray-300 space-y-4">
@@ -381,15 +402,41 @@ function DetailOverview({ f }) {
     </div>
   );
 }
+
+
+
+
+
+// ===============================
+// DEMO SESSIONS SECTION
+// ===============================
+
 function DetailDemoSessions({ f }) {
-  if (!f.demoSessions?.length) return <div className="text-gray-300">No demo sessions available.</div>;
+  if (!f.demoSessions?.length)
+    return (
+      <div className="text-gray-300">
+        No demo sessions available.
+      </div>
+    );
+
   return (
-    <div className="space-y-4">
+    <div className="bg-gray-900/60 p-6 rounded-xl border border-gray-800 text-gray-300">
+      <h3 className="text-xl font-semibold text-white mb-4">
+        Demo Sessions
+      </h3>
+
       {f.demoSessions.map((session) => (
-        <div key={session.sessionId} className="bg-gray-900/60 p-4 rounded-xl border border-gray-800">
-          <h4 className="text-white font-semibold">{session.title}</h4>
-          {/* Render the actual CollaborationTools component */}
-          <CollaborationTools sessionId={session.sessionId} freelancerId={f.id} />
+        <div
+          key={session.sessionId}
+          className="mb-4 bg-gray-800/50 p-4 rounded-lg border border-gray-700"
+        >
+          <p className="text-white font-medium">{session.title}</p>
+
+          {/* Render CollaborationTools component here */}
+          <CollaborationTools
+            sessionId={session.sessionId}
+            freelancerId={f.id}
+          />
         </div>
       ))}
     </div>
@@ -412,6 +459,17 @@ function DetailPortfolio({ f }) {
           </div>
         </div>
       )) : <div className="text-gray-300">No portfolio items.</div>}
+    </div>
+  );
+}
+function DetailCertifications({ f }) {
+  return (
+    <div className="space-y-2">
+      {f.certifications?.length ? f.certifications.map((c, idx) => (
+        <div key={idx} className="bg-gray-900/60 p-3 rounded-lg border border-gray-800 text-gray-300">
+          {c}
+        </div>
+      )) : <div className="text-gray-300">No certifications listed.</div>}
     </div>
   );
 }
@@ -463,221 +521,7 @@ function DetailEducation({ f }) {
   );
 }
 
-function DetailCertifications({ f }) {
-  return (
-    <div className="space-y-2">
-      {f.certifications?.length ? f.certifications.map((c, idx) => (
-        <div key={idx} className="bg-gray-900/60 p-3 rounded-lg border border-gray-800 text-gray-300">
-          {c}
-        </div>
-      )) : <div className="text-gray-300">No certifications listed.</div>}
-    </div>
-  );
-}
 
-// Hire Flow Steps (ProjectForm, ContractSummary, Payment, Success)
-function ProjectForm({ value, onChange, onNext, onBack }) {
-  const handle = (e) => onChange({ ...value, [e.target.name]: e.target.value });
-  return (
-    <div className="bg-gray-900/80 border border-gray-800 rounded-xl p-6 space-y-4">
-      <div>
-        <label className="block text-sm text-pink-300 mb-2">Project Name</label>
-        <input name="name" value={value.name} onChange={handle} className="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white" placeholder="e.g. Marketing site revamp" />
-      </div>
-      <div>
-        <label className="block text-sm text-pink-300 mb-2">Description</label>
-        <textarea name="description" value={value.description} onChange={handle} rows={4} className="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white" placeholder="Describe scope, deliverables, expectations" />
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm text-pink-300 mb-2">Budget ($)</label>
-          <input name="budget" type="number" value={value.budget} onChange={handle} className="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white" placeholder="e.g. 2000" />
-        </div>
-        <div>
-          <label className="block text-sm text-pink-300 mb-2">Timeline</label>
-          <input name="timeline" value={value.timeline} onChange={handle} className="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white" placeholder="e.g. 4 weeks" />
-        </div>
-      </div>
-      <div className="flex justify-between">
-        <button onClick={onBack} className="px-4 py-2 rounded-lg bg-gray-800 text-gray-300 border border-gray-700">Back</button>
-        <button onClick={onNext} className="px-5 py-3 rounded-lg bg-gradient-to-r from-pink-500 to-violet-600 text-white font-semibold">Continue</button>
-      </div>
-    </div>
-  );
-}
 
-function ContractSummary({ project, freelancer, onBack, onNext }) {
-  return (
-    <div className="bg-gray-900/80 border border-gray-800 rounded-xl p-6 space-y-4 text-gray-200">
-      <h3 className="text-white text-xl font-semibold">Confirm Details</h3>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-gray-900/50 p-4 rounded-lg border border-gray-800">
-          <div className="text-gray-400 text-sm mb-1">Project</div>
-          <div className="font-semibold text-white">{project.name || 'Untitled Project'}</div>
-          <div className="text-sm mt-1">Budget: ${project.budget || '—'}</div>
-          <div className="text-sm">Timeline: {project.timeline || '—'}</div>
-          <div className="text-sm mt-2 text-gray-300">{project.description || 'No description provided.'}</div>
-        </div>
-        <div className="bg-gray-900/50 p-4 rounded-lg border border-gray-800">
-          <div className="text-gray-400 text-sm mb-1">Freelancer</div>
-          <div className="font-semibold text-white">{freelancer.name}</div>
-          <div className="text-sm">{freelancer.title}</div>
-          <div className="text-sm mt-1">Rate: ${freelancer.hourlyRate}/hr</div>
-          <div className="text-sm">Availability: {freelancer.availability}</div>
-        </div>
-      </div>
-      <div className="flex justify-between">
-        <button onClick={onBack} className="px-4 py-2 rounded-lg bg-gray-800 text-gray-300 border border-gray-700">Back</button>
-        <button onClick={onNext} className="px-5 py-3 rounded-lg bg-gradient-to-r from-pink-500 to-violet-600 text-white font-semibold">Confirm</button>
-      </div>
-    </div>
-  );
-}
 
-function PaymentPlaceholder({ onBack, onNext }) {
-  return (
-    <div className="bg-gray-900/80 border border-gray-800 rounded-xl p-6 text-gray-200">
-      <h3 className="text-white text-xl font-semibold mb-2">Payment</h3>
-      <p className="text-gray-300 mb-6">This is a mock payment step. Click below to proceed.</p>
-      <div className="flex justify-between">
-        <button onClick={onBack} className="px-4 py-2 rounded-lg bg-gray-800 text-gray-300 border border-gray-700">Back</button>
-        <button onClick={onNext} className="px-5 py-3 rounded-lg bg-gradient-to-r from-pink-500 to-violet-600 text-white font-semibold">Proceed to Payment</button>
-      </div>
-    </div>
-  );
-}
-
-function SuccessMessage({ freelancer, onReset }) {
-  return (
-    <div className="bg-gray-900/80 border border-gray-800 rounded-xl p-8 text-center text-gray-200">
-      <div className="text-5xl mb-4">🎉</div>
-      <h3 className="text-white text-2xl font-bold mb-2">You have successfully hired {freelancer.name} for your project!</h3>
-      <p className="text-gray-300 mb-6">We’ll notify the freelancer and open a Project Room for collaboration.</p>
-      <button onClick={onReset} className="px-5 py-3 rounded-lg bg-gradient-to-r from-pink-500 to-violet-600 text-white font-semibold">Back to profile</button>
-    </div>
-  );
-}
-
-// Main component
- function HireFreelancer() {
-  // list | details | hire
-  const [viewMode, setViewMode] = useState("list");
-  const [selectedFreelancer, setSelectedFreelancer] = useState(mockFreelancer[0]);
-  const [detailTab, setDetailTab] = useState("Overview");
-
-  // hire flow state
-  const [step, setStep] = useState(0); // 0 = project form, 1 = contract, 2 = payment, 3 = success
-  const [project, setProject] = useState({ name: "", description: "", budget: "", timeline: "" });
-
-  // When user clicks Hire on card, open hire flow for that freelancer
-  function handleHireClick(freelancer) {
-    setSelectedFreelancer(freelancer);
-    setViewMode("hire");
-    setStep(0);
-  }
-
-  // When user clicks Overview on card, open details (full page)
-  function handleOverviewClick(freelancer) {
-    setSelectedFreelancer(freelancer);
-    setDetailTab("Overview");
-    setViewMode("details");
-  }
-
-  // Reset to list view
-  function backToList() {
-    setViewMode("list");
-    setSelectedFreelancer(mockFreelancer[0]);
-  }
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-violet-900 px-4 py-10">
-      <div className="max-w-6xl mx-auto space-y-6">
-
-        {/* ------------------------
-            LIST VIEW: show all cards
-           ------------------------ */}
-        {viewMode === "list" && (
-          <>
-            {mockFreelancer.map((f) => (
-              <motion.div key={f.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-                <FreelancerCard freelancer={f} onHire={handleHireClick} onOverview={handleOverviewClick} />
-              </motion.div>
-            ))}
-
-            {/* small note area about selecting someone */}
-            <div className="text-gray-400 text-sm mt-4">Click "Overview" for full profile page, or "Hire Freelancer" to start the hire flow.</div>
-          </>
-        )}
-
-        {/* ------------------------
-            DETAILS VIEW: full-page for selected freelancer
-           ------------------------ */}
-        {viewMode === "details" && selectedFreelancer && (
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
-            {/* Header */}
-            <div className="bg-gray-900/80 border border-gray-700 rounded-2xl p-6 flex flex-col md:flex-row gap-6 items-start">
-              <img src={selectedFreelancer.photo} alt={selectedFreelancer.name} className="w-36 h-36 rounded-xl object-cover border border-gray-700" />
-              <div className="flex-1">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <h1 className="text-3xl font-bold text-white">{selectedFreelancer.name}</h1>
-                    <p className="text-pink-300 font-medium">{selectedFreelancer.title}</p>
-                    <p className="text-gray-400 mt-2">{selectedFreelancer.location}</p>
-                    <div className="flex gap-3 items-center mt-3 text-sm text-gray-300">
-                      <span>★ {selectedFreelancer.rating} ({selectedFreelancer.reviewsCount})</span>
-                      <span>•</span>
-                      <span>${selectedFreelancer.hourlyRate}/hr</span>
-                      <span>•</span>
-                      <span>{selectedFreelancer.availability}</span>
-                      <span>•</span>
-                      <span>Response time: {selectedFreelancer.responseTime ?? "—"}</span>
-                    </div>
-                    <div className="mt-4 flex gap-3">
-                      <button onClick={() => handleHireClick(selectedFreelancer)} className="px-5 py-3 rounded-lg bg-gradient-to-r from-pink-500 to-violet-600 text-white font-semibold">Hire Now</button>
-                      <button onClick={backToList} className="px-5 py-3 rounded-lg bg-gray-800 text-gray-200 border border-gray-700 hover:bg-gray-700">Back to list</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Tabs */}
-            <DetailTabs active={detailTab} onChange={setDetailTab} />
-
-            {/* Tab content */}
-            <div className="mt-4">
-              {detailTab === "Overview" && <DetailOverview f={selectedFreelancer} />}
-              {detailTab === "Portfolio" && <DetailPortfolio f={selectedFreelancer} />}
-              {detailTab === "Reviews" && <DetailReviews f={selectedFreelancer} />}
-              {detailTab === "Languages" && <DetailLanguages f={selectedFreelancer} />}
-              {detailTab === "Education" && <DetailEducation f={selectedFreelancer} />}
-              {detailTab === "Certifications" && <DetailCertifications f={selectedFreelancer} />}
-              {detailTab === "Demo Sessions" && <DetailDemoSessions f={selectedFreelancer} />}
-            </div>
-          </motion.div>
-        )}
-
-        {/* ------------------------
-            HIRE FLOW VIEW
-           ------------------------ */}
-        {viewMode === "hire" && selectedFreelancer && (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl text-white font-semibold">Hiring — {selectedFreelancer.name}</h2>
-              <div className="flex gap-2">
-                <button onClick={() => { setViewMode("list"); setStep(0); }} className="px-4 py-2 rounded-lg bg-gray-800 text-gray-200 border border-gray-700 hover:bg-gray-700">Cancel</button>
-              </div>
-            </div>
-
-            {step === 0 && <ProjectForm value={project} onChange={setProject} onNext={() => setStep(1)} onBack={() => setViewMode("list")} />}
-            {step === 1 && <ContractSummary project={project} freelancer={selectedFreelancer} onBack={() => setStep(0)} onNext={() => setStep(2)} />}
-            {step === 2 && <PaymentPlaceholder onBack={() => setStep(1)} onNext={() => setStep(3)} />}
-            {step === 3 && <SuccessMessage freelancer={selectedFreelancer} onReset={() => { setViewMode("list"); setStep(0); setProject({ name: "", description: "", budget: "", timeline: "" }); }} />}
-          </div>
-        )}
-
-      </div>
-    </div>
-  );
-}
 export default HireFreelancer;

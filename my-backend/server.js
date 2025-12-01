@@ -9,6 +9,9 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 
+const Razorpay = require("razorpay");
+const crypto = require("crypto");
+
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -32,6 +35,13 @@ mongoose
   .connect(process.env.MONGO_URI || "mongodb://localhost:27017/freelancehub")
   .then(() => console.log("✅ MongoDB connected"))
   .catch((err) => console.error("❌ MongoDB connection error:", err));
+
+
+  // Razorpay instance
+const razorpay = new Razorpay({
+  key_id: process.env.RAZORPAY_KEY_ID,
+  key_secret: process.env.RAZORPAY_SECRET,
+});
 
 // Serve static uploads
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
@@ -163,6 +173,106 @@ app.delete("/api/collaboration/delete/:id", async (req, res) => {
     res.status(500).json({ message: "Failed to delete file" });
   }
 });
+
+/* =====================================================
+          ⭐ RAZORPAY PAYMENT ROUTES ADDED ⭐
+======================================================*/
+
+
+// =========================
+// ⭐ Razorpay Payment Schema
+// =========================
+
+
+const PaymentModel = require("./models/Payment");
+
+
+// Get Razorpay Key
+app.get("/api/getkey", (req, res) => {
+  res.status(200).json({ key: process.env.RAZORPAY_KEY_ID });
+});
+
+// Order API
+app.post("/api/checkout", async (req, res) => {
+  try {
+    const { amount, userId } = req.body;
+
+    const options = {
+      amount: Number(amount * 100),
+      currency: "INR",
+    };
+
+    const order = await razorpay.orders.create(options);
+
+    // Save order in DB (PENDING)
+    await PaymentModel.create({
+      orderId: order.id,
+      amount,
+      currency: "INR",
+      status: "PENDING",
+      userId: userId || "Guest",
+    });
+
+    res.status(200).json({ success: true, order });
+
+  } catch (err) {
+    console.log("❌ Order Error:", err);
+    res.status(500).json({ success: false });
+  }
+});
+
+
+// Verify Payment
+// Payment Verification API
+app.post("/api/payment/verify", async (req, res) => {
+  try{
+  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+
+  const body = razorpay_order_id + "|" + razorpay_payment_id;
+
+  const expectedSignature = crypto
+    .createHmac("sha256", process.env.RAZORPAY_SECRET)
+    .update(body.toString())
+    .digest("hex");
+
+  const valid = expectedSignature === razorpay_signature;
+
+  if (valid) {
+      // Update DB => SUCCESS
+      await PaymentModel.findOneAndUpdate(
+        { orderId: razorpay_order_id },
+        {
+          paymentId: razorpay_payment_id,
+          signature: razorpay_signature,
+          status: "SUCCESS",
+        }
+      );
+
+      return res.status(200).json({
+        success: true,
+        reference: razorpay_payment_id,
+      });
+    } else {
+      // Update DB => FAILED
+      await PaymentModel.findOneAndUpdate(
+        { orderId: razorpay_order_id },
+        {
+          paymentId: razorpay_payment_id,
+          signature: razorpay_signature,
+          status: "FAILED",
+        }
+      );
+
+      return res.status(400).json({ success: false });
+    }
+  } catch (err) {
+    console.log("❌ Verify Error:", err);
+    res.status(500).json({ success: false });
+  }
+});
+
+/* ===================================================== */
+
 
 // Routes
 const authRoutes = require("./routes/authRoutes");

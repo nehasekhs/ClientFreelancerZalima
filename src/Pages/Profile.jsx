@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom"; // Import useNavigate
+import { useNavigate, Link } from "react-router-dom"; // Import useNavigate and Link
 import { motion } from "framer-motion";
 import { getProfileApi, updateProfileApi } from "../api";
 
@@ -176,28 +176,66 @@ function Profile() {
           {/* Projects Section */}
           {user.role === "client" && (
             <div className="mb-8">
-              <h3 className="text-xl font-semibold mb-3 text-green-400">
-                Projects You Posted
-              </h3>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-xl font-semibold text-green-400">
+                  Projects You Posted
+                </h3>
+                <Link
+                  to="/my-projects"
+                  className="text-pink-400 hover:text-pink-300 text-sm font-medium"
+                >
+                  Manage Projects →
+                </Link>
+              </div>
               {user.projects?.length ? (
                 <ul className="space-y-3">
-                  {user.projects.map((proj) => (
+                  {user.projects.slice(0, 3).map((proj) => (
                     <li
                       key={proj.id}
                       className="p-4 bg-gray-800 rounded-lg shadow"
                     >
-                      <h4 className="font-medium text-lg">{proj.title}</h4>
-                      <p className="text-sm text-gray-400">{proj.description}</p>
-                      <p className="text-sm text-gray-500 mt-1">
-                        Budget: ${proj.budget}
-                      </p>
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <h4 className="font-medium text-lg text-white">{proj.title}</h4>
+                          <p className="text-sm text-gray-400 mt-1">{proj.description}</p>
+                          <div className="flex items-center space-x-4 mt-2 text-sm text-gray-500">
+                            <span>Budget: ${proj.budget?.toLocaleString()}</span>
+                            <span>Status: {proj.status || 'Active'}</span>
+                          </div>
+                        </div>
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                          proj.status === 'Completed' ? 'text-green-400 bg-green-400/20' :
+                          proj.status === 'In Progress' ? 'text-blue-400 bg-blue-400/20' :
+                          'text-yellow-400 bg-yellow-400/20'
+                        }`}>
+                          {proj.status || 'Active'}
+                        </span>
+                      </div>
                     </li>
                   ))}
+                  {user.projects.length > 3 && (
+                    <li className="text-center">
+                      <Link
+                        to="/my-projects"
+                        className="text-pink-400 hover:text-pink-300 text-sm font-medium"
+                      >
+                        View all {user.projects.length} projects →
+                      </Link>
+                    </li>
+                  )}
                 </ul>
               ) : (
-                <p className="text-gray-400">
-                  You haven’t posted any projects yet.
-                </p>
+                <div className="text-center py-6">
+                  <p className="text-gray-400 mb-4">
+                    You haven't posted any projects yet.
+                  </p>
+                  <Link
+                    to="/post-project"
+                    className="px-4 py-2 bg-gradient-to-r from-pink-500 to-violet-600 text-white rounded-lg hover:from-pink-600 hover:to-violet-700 transition-all duration-200 font-medium"
+                  >
+                    Post Your First Project
+                  </Link>
+                </div>
               )}
             </div>
           )}

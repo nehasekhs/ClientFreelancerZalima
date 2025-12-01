@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-export default function JobForm() {
+ function JobForm() {
   const navigate = useNavigate();
   const { id } = useParams();
   const token = localStorage.getItem("token");
@@ -106,4 +106,4 @@ export default function JobForm() {
   );
 }
 
-
+export default JobForm;

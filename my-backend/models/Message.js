@@ -57,6 +57,7 @@ const messageSchema = new mongoose.Schema(
 );
 
 // Compound index for efficient querying
+messageSchema.index({ chatId: 1, createdAt: -1 });
 messageSchema.index({ sender: 1, receiver: 1, createdAt: -1 });
 messageSchema.index({ project: 1, createdAt: -1 });
 

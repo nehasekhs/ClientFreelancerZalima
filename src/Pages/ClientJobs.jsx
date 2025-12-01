@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-export default function ClientJobs() {
+ function ClientJobs() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -78,3 +78,4 @@ export default function ClientJobs() {
 }
 
 
+export default ClientJobs;

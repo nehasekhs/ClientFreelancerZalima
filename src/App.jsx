@@ -29,7 +29,18 @@ import Signup from './Pages/Signup';
 import ExploreCategories from './Pages/ExploreCategories';
 import Reviews from './Pages/Reviews';
 import WriteReview from './Pages/WriteReview';
-import Payments from './Pages/Payments';
+import Payment from './Pages/Payment';
+import RoleBasedRoutingDemo from './Pages/RoleBasedRoutingDemo';
+import ChatDemo from './Pages/ChatDemo';
+import Chat from './components/Chat';
+import ClientProjects from './Pages/ClientProjects';
+import ClientDashboard from './Pages/ClientDashboard';
+import ClientJobs from './Pages/ClientJobs';
+import JobForm from './Pages/JobForm';
+import RealtimeNotifications from './components/RealtimeNotifications';
+import ProjectCard from './Components/ProjectCard';
+import FreelancerCard from './Pages/FreelancerCard';
+
 
 function App() {
   const [user, setUser] = useState(null);
@@ -147,6 +158,7 @@ function App() {
                 path="/hire" 
                 element={<HireFreelancer />} 
               />
+             
               
               <Route 
                 path="/projects" 
@@ -167,7 +179,7 @@ function App() {
                 path="/reviews" 
                 element={<Reviews />} 
               />
-              <Route path='/payment'element={<Payments />} />
+              <Route path='/payment'element={<Payment />} />
               <Route 
                 path="/write-review" 
                 element={<WriteReview />} 
@@ -262,6 +274,10 @@ function App() {
                 path="/" 
                 element={<Navigate to="/dashboard" replace />} 
               />
+              <Route 
+                path="/clientproject" 
+                element={<ProjectCard/>} 
+              />
               
               {/* 404 Route */}
               <Route 
@@ -272,10 +288,10 @@ function App() {
                       <h1 className="text-6xl font-bold text-white mb-4">404</h1>
                       <p className="text-gray-300 text-xl mb-8">Page not found</p>
                       <a 
-                        href="/dashboard" 
+                        // href={user ? getDashboardRoute(user.userType) : "/login"}
                         className="bg-pink-500 hover:bg-pink-600 text-white px-6 py-3 rounded-lg transition-colors"
                       >
-                        Go Home
+                        {user ? 'Go to Dashboard' : 'Go to Login'}
                       </a>
                     </div>
                   </div>

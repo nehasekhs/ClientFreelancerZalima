@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 
-export default function ClientDashboard() {
+function ClientDashboard() {
   const cards = [
     { label: "Open Jobs", value: 3 },
     { label: "Active Hires", value: 2 },
@@ -36,5 +36,5 @@ export default function ClientDashboard() {
     </div>
   );
 }
-
+export default ClientDashboard;
 

@@ -49,6 +49,7 @@ const Navigation = ({ user, onLogout }) => {
   const clientOnly = [
     { name: 'Hire Freelancer', href: '/hire', icon: '➕' },
     { name: 'Find Freelancers', href: '/freelancers', icon: '👥' },
+    
   ];
 
   const freelancerOnly = [

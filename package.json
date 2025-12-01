@@ -1,5 +1,5 @@
 {
-  "name": "freelance",
+  "name": "c",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -40,5 +40,17 @@
     "postcss": "^8.5.6",
     "tailwindcss": "^4.1.13",
     "vite": "^7.1.2"
-  }
+  },
+  "description": "A comprehensive freelancing platform built with React, Node.js, and MongoDB, featuring all the advanced functionality of Freelancer.com.",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nehasekhs/ZaalimaFreelancer.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/nehasekhs/ZaalimaFreelancer/issues"
+  },
+  "homepage": "https://github.com/nehasekhs/ZaalimaFreelancer#readme"
 }
