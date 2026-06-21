@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 
 // Components
 import Navigation from './components/Navigation';
@@ -31,15 +31,12 @@ import Reviews from './Pages/Reviews';
 import WriteReview from './Pages/WriteReview';
 import Payment from './Pages/Payment';
 import RoleBasedRoutingDemo from './Pages/RoleBasedRoutingDemo';
-import ChatDemo from './Pages/ChatDemo';
-import Chat from './components/Chat';
-import ClientProjects from './Pages/ClientProjects';
-import ClientDashboard from './Pages/ClientDashboard';
+
 import ClientJobs from './Pages/ClientJobs';
 import JobForm from './Pages/JobForm';
 import RealtimeNotifications from './components/RealtimeNotifications';
-import ProjectCard from './Components/ProjectCard';
 import FreelancerCard from './Pages/FreelancerCard';
+import ProjectCard from './Components/ProjectCard';
 
 
 function App() {
